@@ -1,0 +1,48 @@
+name: Native CLI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            sanitize: ON
+            backends: ON
+          - runner: ubuntu-24.04-arm
+            sanitize: OFF
+            backends: ON
+          - runner: ubuntu-24.04
+            sanitize: OFF
+            backends: OFF
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ninja-build nlohmann-json3-dev python3-jsonschema jq
+          if [ "${{ matrix.backends }}" = ON ]; then
+            sudo apt-get install -y libpipewire-0.3-dev libasound2-dev pipewire-bin pipewire
+          fi
+      - name: Configure and build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DENABLE_SANITIZERS=${{ matrix.sanitize }} -DENABLE_LIVE_TESTS=ON \
+            -DENABLE_PIPEWIRE=${{ matrix.backends }} -DENABLE_ALSA=${{ matrix.backends }}
+          cmake --build build --parallel 2
+      - name: Test
+        env:
+          UBSAN_OPTIONS: halt_on_error=1
+          ASAN_OPTIONS: detect_leaks=1
+        run: ctest --test-dir build --output-on-failure
+      - name: Validate offline report contract
+        run: |
+          code=0
+          PIPEWIRE_REMOTE=absent-autotest build/audio-inspector report --anonymize --output /tmp/report.json || code=$?
+          test "$code" -eq 0 || test "$code" -eq 3
+          /usr/bin/python3 -c 'import json,jsonschema; jsonschema.validate(json.load(open("/tmp/report.json")),json.load(open("docs/schema/v1.json")))'
+      - name: Install and link a standalone consumer
+        run: bash tests/integration/install.sh "$PWD/build"

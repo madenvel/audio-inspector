@@ -1,0 +1,933 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/madenvel/audio-inspector/main/docs/schema/v1.json",
+  "title": "Audio Inspector CLI v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "command"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "command": {
+      "enum": [
+        "status",
+        "devices",
+        "streams",
+        "graph",
+        "path",
+        "check",
+        "report",
+        "monitor",
+        "probe"
+      ]
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "anonymized": {
+      "type": "boolean"
+    },
+    "capabilities": {
+      "$ref": "#/$defs/capabilities"
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "playback_streams",
+        "alsa_endpoints",
+        "paths",
+        "findings"
+      ],
+      "properties": {
+        "playback_streams": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "alsa_endpoints": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "paths": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "findings": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "system": {
+      "type": "object",
+      "required": [
+        "distribution",
+        "kernel",
+        "architecture"
+      ],
+      "properties": {
+        "distribution": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kernel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "architecture": {
+          "type": "string"
+        }
+      }
+    },
+    "clock": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "devices": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/endpoint"
+      }
+    },
+    "streams": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/object"
+      }
+    },
+    "pipewire_devices": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/object"
+      }
+    },
+    "objects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/object"
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    },
+    "paths": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/path"
+      }
+    },
+    "open_pcms": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/substream"
+          },
+          {
+            "type": "object",
+            "required": [
+              "endpoint",
+              "upstream"
+            ],
+            "properties": {
+              "endpoint": {
+                "type": "string"
+              },
+              "upstream": {
+                "const": "Unknown"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unix_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "event": {
+      "type": "string"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "detail": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "endpoint": {
+      "type": "string"
+    },
+    "error": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tested_supported_rates_hz": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "formats": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "min_channels": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "max_channels": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "status"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "generation",
+          "anonymized",
+          "capabilities",
+          "summary",
+          "system",
+          "clock"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "devices"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "generation",
+          "anonymized",
+          "capabilities",
+          "devices",
+          "pipewire_devices"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "streams"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "generation",
+          "anonymized",
+          "capabilities",
+          "streams"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "graph"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "generation",
+          "anonymized",
+          "capabilities",
+          "objects"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "path"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "generation",
+          "anonymized",
+          "capabilities",
+          "paths",
+          "open_pcms"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "check"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "generation",
+          "anonymized",
+          "capabilities",
+          "findings"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "report"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "generation",
+          "anonymized",
+          "capabilities",
+          "summary",
+          "system",
+          "clock",
+          "devices",
+          "pipewire_devices",
+          "streams",
+          "objects",
+          "paths",
+          "open_pcms",
+          "findings"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "monitor"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "sequence",
+          "unix_ms",
+          "event",
+          "subject",
+          "detail"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "probe"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "endpoint",
+          "error",
+          "tested_supported_rates_hz",
+          "formats",
+          "min_channels",
+          "max_channels"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "format": {
+      "type": "object",
+      "required": [
+        "encoding",
+        "rate_hz",
+        "channels",
+        "positions",
+        "container_bits",
+        "effective_bits"
+      ],
+      "properties": {
+        "encoding": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rate_hz": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "channels": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "positions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "container_bits": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "effective_bits": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "gain": {
+      "type": "object",
+      "required": [
+        "volume",
+        "mute",
+        "soft_mute",
+        "channel_volumes",
+        "soft_volumes"
+      ],
+      "properties": {
+        "volume": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "mute": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "soft_mute": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "channel_volumes": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "soft_volumes": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": [
+        "from_node",
+        "from_port",
+        "to_node",
+        "to_port"
+      ],
+      "properties": {
+        "from_node": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "from_port": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "to_node": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "to_port": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "object": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "label",
+        "state",
+        "properties",
+        "format",
+        "evidence"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "kind": {
+          "enum": [
+            "client",
+            "device",
+            "node",
+            "port",
+            "link"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "state": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "format": {
+          "$ref": "#/$defs/format"
+        },
+        "evidence": {
+          "const": "Observed"
+        },
+        "gain": {
+          "$ref": "#/$defs/gain"
+        },
+        "edge": {
+          "$ref": "#/$defs/edge"
+        }
+      }
+    },
+    "substream": {
+      "type": "object",
+      "required": [
+        "index",
+        "state",
+        "format",
+        "buffer_frames",
+        "period_frames",
+        "owner_pid",
+        "evidence",
+        "source"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "state": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "format": {
+          "$ref": "#/$defs/format"
+        },
+        "buffer_frames": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "period_frames": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "owner_pid": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "evidence": {
+          "const": "Observed"
+        },
+        "source": {
+          "type": "string"
+        }
+      }
+    },
+    "endpoint": {
+      "type": "object",
+      "required": [
+        "id",
+        "card",
+        "device",
+        "card_id",
+        "label",
+        "substreams"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^hw:[0-9]+,[0-9]+$"
+        },
+        "card": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "device": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "card_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "substreams": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/substream"
+          }
+        }
+      }
+    },
+    "path": {
+      "type": "object",
+      "required": [
+        "stream",
+        "active",
+        "boundary",
+        "stages",
+        "hops",
+        "alsa_endpoint",
+        "alsa_subdevice",
+        "hardware",
+        "assessment",
+        "sample_verification",
+        "routing_evidence"
+      ],
+      "properties": {
+        "stream": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "boundary": {
+          "enum": [
+            "alsa-pcm",
+            "unmatched-alsa",
+            "bluetooth-transport",
+            "opaque-destination",
+            "unconnected",
+            "missing-node",
+            "cycle",
+            "traversal-limit"
+          ]
+        },
+        "stages": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/object"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "evidence"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "type": {
+                    "const": "unknown"
+                  },
+                  "evidence": {
+                    "const": "Unknown"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "hops": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "from",
+              "to",
+              "links"
+            ],
+            "properties": {
+              "from": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "to": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "links": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/object"
+                }
+              }
+            }
+          }
+        },
+        "alsa_endpoint": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "alsa_subdevice": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "hardware": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/substream"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "assessment": {
+          "enum": [
+            "detected-modifications",
+            "potential-modifications",
+            "no-detected-modifications",
+            "insufficient-evidence"
+          ]
+        },
+        "sample_verification": {
+          "const": "Unknown"
+        },
+        "routing_evidence": {
+          "type": "string"
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": [
+        "id",
+        "severity",
+        "confidence",
+        "stream",
+        "node",
+        "description",
+        "explanation",
+        "observations",
+        "suggested_resolution",
+        "automatic_correction",
+        "endpoint"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "info",
+            "warning",
+            "error"
+          ]
+        },
+        "confidence": {
+          "enum": [
+            "Observed",
+            "Inferred",
+            "Unknown",
+            "Verified"
+          ]
+        },
+        "stream": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "node": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "description": {
+          "type": "string"
+        },
+        "explanation": {
+          "type": "string"
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "suggested_resolution": {
+          "type": "string"
+        },
+        "automatic_correction": {
+          "type": "boolean"
+        },
+        "endpoint": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "required": [
+        "alsa",
+        "pipewire",
+        "profiler",
+        "digital_loopback_verification",
+        "bluez_dbus",
+        "libpulse",
+        "pipewire_version",
+        "alsa_version",
+        "pipewire_error",
+        "issue_count",
+        "alsa_issues",
+        "pipewire_issues"
+      ],
+      "properties": {
+        "alsa": {
+          "type": "boolean"
+        },
+        "pipewire": {
+          "type": "boolean"
+        },
+        "profiler": {
+          "type": "boolean"
+        },
+        "digital_loopback_verification": {
+          "type": "boolean"
+        },
+        "bluez_dbus": {
+          "type": "boolean"
+        },
+        "libpulse": {
+          "type": "boolean"
+        },
+        "pipewire_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "alsa_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pipewire_error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "issue_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "alsa_issues": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "pipewire_issues": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

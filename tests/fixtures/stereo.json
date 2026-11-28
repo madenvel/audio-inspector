@@ -1,0 +1,12 @@
+{
+  "provenance": "Reduced transcription of a live stereo PipeWire route and ALSA procfs observation on Fedora. IDs, names and card addresses replaced. Two links share a node pair and retain distinct ports.",
+  "objects": [
+    [1,"node","running",{"media.class":"Stream/Output/Audio","application.name":"Fixture Player"}],
+    [2,"node","running",{"media.class":"Audio/Sink","device.api":"alsa","alsa.card":"2","alsa.device":"4","alsa.subdevice":"0"}],
+    [3,"port","",{"node.id":"1","port.direction":"out","audio.channel":"FL"}],
+    [4,"port","",{"node.id":"1","port.direction":"out","audio.channel":"FR"}],
+    [5,"port","",{"node.id":"2","port.direction":"in","audio.channel":"FL"}],
+    [6,"port","",{"node.id":"2","port.direction":"in","audio.channel":"FR"}]
+  ],
+  "links": [[7,1,3,2,5],[8,1,4,2,6]]
+}
