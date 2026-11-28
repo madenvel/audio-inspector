@@ -71,7 +71,8 @@ struct Inspector::Impl {
         std::scoped_lock guard(lock);
         const auto &old = state.graph;
         if (!ready || old.available != graph.available || old.error != graph.error)
-            record(graph.available ? "pipewire.connected" : "pipewire.unavailable", "pipewire");
+            record(graph.available ? "pipewire.connected" : "pipewire.unavailable", "pipewire",
+                   graph.error);
         else if (old.available && graph.available) {
             for (const auto &[id, o] : graph.objects) {
                 auto it = old.objects.find(id);

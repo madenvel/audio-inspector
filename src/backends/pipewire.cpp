@@ -427,7 +427,8 @@ const pw_core_events core_events = [] {
     };
     e.error = [](void *d, Id id, int, int res, const char *msg) {
         auto &s = *static_cast<Session *>(d);
-        if (id == PW_ID_CORE || res == -EPIPE)
+        // A failed bind can arrive on the core when a short-lived global disappears.
+        if (id == PW_ID_CORE && (res == -EPIPE || res == -ECONNRESET || res == -ENOTCONN))
             s.graph.error = msg ? msg : "PipeWire disconnected";
         else
             s.issue("PipeWire object request failed: " + std::string(strerror(-res)));

@@ -48,6 +48,8 @@ wait_event clock.changed
 pw-cli destroy "$id"
 wait_event object.removed
 "$cli" path --json | jq -e 'any(.paths[]; .boundary=="unconnected")'
+# Short-lived registry clients are normal during parameter changes.
+jq -es 'map(select(.event=="pipewire.unavailable"))|length==1' "$run/events"
 kill "$daemon"; wait "$daemon" || true; daemon=
 wait_event pipewire.unavailable 2
 start_server
